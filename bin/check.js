@@ -13,6 +13,11 @@ const isPosition = (p) =>
   Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]) &&
   p[0] >= 122 && p[0] <= 154 && p[1] >= 20 && p[1] <= 46
 
+// リングの始点と終点が同じ座標か（GeoJSON の Polygon の要件）
+const isClosed = (ring) =>
+  Array.isArray(ring) && ring.length > 0 && Array.isArray(ring[0]) && Array.isArray(ring[ring.length - 1]) &&
+  ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]
+
 // FeatureCollection の Feature が、すべて同じ name を持つ Polygon か
 const checkFeatures = (file, json) => {
   if (json === null || typeof json !== 'object' || json.type !== 'FeatureCollection' || !Array.isArray(json.features) || json.features.length === 0) {
@@ -21,8 +26,8 @@ const checkFeatures = (file, json) => {
   }
   const names = new Set()
   for (const feature of json.features) {
-    const g = feature.geometry
-    if (feature.type !== 'Feature' || !g || g.type !== 'Polygon') {
+    const g = feature?.geometry
+    if (feature?.type !== 'Feature' || !g || g.type !== 'Polygon' || !Array.isArray(g.coordinates)) {
       errors.push(`${file}: every feature must be a Polygon`)
       return
     }
@@ -35,6 +40,10 @@ const checkFeatures = (file, json) => {
     const ring = g.coordinates[0]
     if (!Array.isArray(ring) || ring.length < 4 || !ring.every(isPosition)) {
       errors.push(`${file}: outer ring must have 4+ positions within Japan`)
+      return
+    }
+    if (!g.coordinates.every(isClosed)) {
+      errors.push(`${file}: every ring must start and end at the same position`)
       return
     }
   }

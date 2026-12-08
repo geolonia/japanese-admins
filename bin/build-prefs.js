@@ -73,7 +73,7 @@ const main = async () => {
       '-simplify', SIMPLIFY, 'keep-shapes',
       '-dissolve', 'pref', 'copy-fields=N03_001',
       '-split', 'pref',
-      '-o', JSON.stringify(tmp + path.sep), 'format=geojson', 'precision=0.00001',
+      '-o', JSON.stringify(tmp + path.sep), 'format=geojson', 'precision=0.000001',
     ].join(' '))
 
     let count = 0
