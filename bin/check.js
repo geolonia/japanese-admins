@@ -15,7 +15,7 @@ const isPosition = (p) =>
 
 // FeatureCollection の Feature が、すべて同じ name を持つ Polygon か
 const checkFeatures = (file, json) => {
-  if (json.type !== 'FeatureCollection' || !Array.isArray(json.features) || json.features.length === 0) {
+  if (json === null || typeof json !== 'object' || json.type !== 'FeatureCollection' || !Array.isArray(json.features) || json.features.length === 0) {
     errors.push(`${file}: not a non-empty FeatureCollection`)
     return
   }
@@ -41,12 +41,14 @@ const checkFeatures = (file, json) => {
   if (names.size !== 1) errors.push(`${file}: features must share one name (${[...names].join(', ')})`)
 }
 
+// 読めなかったときは INVALID を返す（JSON の中身が false や null のときと区別するため）
+const INVALID = Symbol('invalid')
 const readJson = (file) => {
   try {
     return JSON.parse(fs.readFileSync(path.join(docs, file), 'utf8'))
   } catch (e) {
     errors.push(`${file}: invalid JSON (${e.message})`)
-    return undefined
+    return INVALID
   }
 }
 
@@ -58,11 +60,11 @@ for (const pref of fs.readdirSync(docs)) {
     if (!pref.endsWith('.json')) continue
     files++
     prefFiles++
-    if (!/^\d{2}\.json$/.test(pref)) errors.push(`${pref}: file name is not a prefecture code`)
+    if (!/^(0[1-9]|[1-3]\d|4[0-7])\.json$/.test(pref)) errors.push(`${pref}: file name is not a prefecture code (01-47)`)
     const json = readJson(pref)
-    if (!json) continue
+    if (json === INVALID) continue
     checkFeatures(pref, json)
-    const v = json.view
+    const v = json?.view
     if (!Array.isArray(v) || v.length !== 4 || !isPosition(v.slice(0, 2)) || !isPosition(v.slice(2)) || v[0] >= v[2] || v[1] >= v[3]) {
       errors.push(`${pref}: view must be [west, south, east, north] within Japan`)
     }
@@ -77,7 +79,7 @@ for (const pref of fs.readdirSync(docs)) {
     if (!/^\d{5}$/.test(code) || !code.startsWith(pref)) errors.push(`${file}: file name is not an admin code of prefecture ${pref}`)
     if (code.endsWith('000')) errors.push(`${file}: unassigned area must not be published`)
     const json = readJson(file)
-    if (json) checkFeatures(file, json)
+    if (json !== INVALID) checkFeatures(file, json)
   }
 }
 
