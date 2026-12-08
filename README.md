@@ -1,8 +1,11 @@
 # GeoJSON endpoints for Japanese administrations
 
 ```
+https://cdn.geolonia.com/japanese-admins/<prefCode>/<adminCode>.json
 https://geolonia.github.io/japanese-admins/<prefCode>/<adminCode>.json
 ```
+
+どちらも同じファイルを返す。`master` の `docs/` が変わると、GitHub Actions（`.github/workflows/deploy-cdn.yml`）が `cdn.geolonia.com` にも置く。CDN からは削除しないので、`docs/` から消したファイルも CDN には残る。
 
 ## データの時点
 

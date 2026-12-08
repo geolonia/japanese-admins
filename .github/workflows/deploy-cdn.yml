@@ -1,0 +1,64 @@
+name: Deploy to CDN
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-cdn
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The deploy role trusts only `repo:geolonia/japanese-admins:ref:refs/heads/master`.
+    # Do not add `environment:` here: it changes the OIDC subject and the role can no longer be assumed.
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Check the published files
+        run: npm test
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          aws-region: ap-northeast-1
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
+
+      # Upload every file instead of `aws s3 sync`: sync compares size and modification time,
+      # and a checkout sets every file's time to now, so it cannot tell which files changed.
+      # Files are never deleted, so files of abolished admin codes stay published (see README).
+      - name: Upload to S3
+        env:
+          CDN_BUCKET: ${{ secrets.CDN_BUCKET }}
+        run: |
+          aws s3 cp ./docs "s3://${CDN_BUCKET}/japanese-admins/" \
+            --recursive \
+            --exclude "*" --include "*.json" \
+            --cache-control "public,max-age=3600" \
+            --content-type "application/json; charset=utf-8" \
+            --only-show-errors
+
+      - name: Invalidate CloudFront
+        env:
+          DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${DISTRIBUTION_ID}" \
+            --paths "/japanese-admins/*"
