@@ -2,8 +2,12 @@
 
 ```
 https://cdn.geolonia.com/japanese-admins/<prefCode>/<adminCode>.json
+https://cdn.geolonia.com/japanese-admins/<prefCode>.json
 https://geolonia.github.io/japanese-admins/<prefCode>/<adminCode>.json
+https://geolonia.github.io/japanese-admins/<prefCode>.json
 ```
+
+`<prefCode>/<adminCode>.json` は市区町村の範囲、`<prefCode>.json` は都道府県の範囲。
 
 `master` の `docs/` が変わると、GitHub Actions（`.github/workflows/deploy-cdn.yml`）が同じファイルを `cdn.geolonia.com` にも置く（手動でも実行できる）。CDN からは削除しないので、`docs/` から消したファイルも CDN には残る。
 
@@ -17,6 +21,14 @@ https://geolonia.github.io/japanese-admins/<prefCode>/<adminCode>.json
 - `FeatureCollection` で、各 Feature の geometry は `Polygon`。飛び地や島など、複数の部分からなる市区町村は部分ごとに Feature が分かれる
 - 各 Feature の `properties.name` は、都道府県・郡・市区町村・区をつなげた名前（例: `沖縄県島尻郡久米島町`、`静岡県浜松市中央区`）。北海道の振興局・東京都の支庁は含めない
 - 所属未定地（行政区域コードの下 3 桁が `000`）のファイルは作らない
+
+### 都道府県のファイル
+
+- 1 つの都道府県につき 1 ファイル。ファイル名は都道府県コード（2 桁）
+- 市区町村のファイルと同じく、`FeatureCollection` で、各 Feature の geometry は `Polygon`、`properties.name` は都道府県名
+- 形は間引いてある（mapshaper の `-simplify 1% keep-shapes`）。市区町村のファイルは間引いていないので、重ねると境界がわずかにずれる
+- 島は間引いても消さない
+- `view`（`[西, 南, 東, 北]`）は、地図を合わせるための「見せる範囲」。いちばん大きな島（本体）からの距離が、本体の外接矩形の対角線の半分以内にある島だけを含む。離島まで含めた範囲全体に合わせると、東京都のように地図がほとんど海になるため。範囲全体が要るときは、各 Feature の座標から求める
 
 ## 廃止されたコードのファイル
 
@@ -37,8 +49,14 @@ $ npm install
 $ npm run build
 ```
 
+都道府県のファイルは、同じ zip の中の `N03-20260101_prefecture.geojson` を `data` ディレクトリに置き、以下のコマンドで生成する（別の版のファイルは `npm run build:prefs -- data/N03-xxxx_prefecture.geojson`）。
+
+```
+$ npm run build:prefs
+```
+
 ## 出典
 
 - 出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html ）
-- 「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。加工の内容: 行政区域コードごとにファイルを分け、属性を名前だけにし、MultiPolygon を Polygon に分けた
+- 「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。加工の内容: 行政区域コードごとにファイルを分け、属性を名前だけにし、MultiPolygon を Polygon に分けた。都道府県のファイルは、都道府県ごとにまとめ、形を間引き、見せる範囲（`view`）を加えた
 - ライセンス: [国土数値情報ダウンロードサイトコンテンツ利用規約（政府標準利用規約準拠版）](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)（CC BY 4.0 互換）
