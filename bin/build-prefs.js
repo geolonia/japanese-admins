@@ -41,8 +41,6 @@ const bboxGap = (a, b) => {
   return Math.hypot(dx, dy) * KM_PER_DEGREE
 }
 
-const round = (n) => Math.round(n * 1e5) / 1e5
-
 /**
  * 地図を合わせるための「見せる範囲」。いちばん大きな島（本体）からの距離が、本体の外接矩形の
  * 対角線の VIEW_RATIO 倍以内にある島を含めた外接矩形。離島まで含めた範囲全体に合わせると、
@@ -57,7 +55,7 @@ const viewOf = (outerRings) => {
   return [
     Math.min(...near.map((b) => b[0])), Math.min(...near.map((b) => b[1])),
     Math.max(...near.map((b) => b[2])), Math.max(...near.map((b) => b[3])),
-  ].map(round)
+  ]
 }
 
 const main = async () => {
