@@ -10,10 +10,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: deploy-cdn
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -21,6 +17,11 @@ jobs:
     # The deploy role trusts only `repo:geolonia/japanese-admins:ref:refs/heads/master`.
     # Do not add `environment:` here: it changes the OIDC subject and the role can no longer be assumed.
     if: github.ref == 'refs/heads/master'
+    # Job-level, so a manual run from another branch (skipped by the `if:` above) does not take
+    # the group's pending slot and cancel a pending deploy from master.
+    concurrency:
+      group: deploy-cdn
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
