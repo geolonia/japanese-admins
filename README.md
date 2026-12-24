@@ -3,11 +3,15 @@
 ```
 https://cdn.geolonia.com/japanese-admins/<prefCode>/<adminCode>.json
 https://cdn.geolonia.com/japanese-admins/<prefCode>.json
+https://cdn.geolonia.com/japanese-admins/<prefCode>/municipalities.json
+https://cdn.geolonia.com/japanese-admins/prefectures.json
 https://geolonia.github.io/japanese-admins/<prefCode>/<adminCode>.json
 https://geolonia.github.io/japanese-admins/<prefCode>.json
+https://geolonia.github.io/japanese-admins/<prefCode>/municipalities.json
+https://geolonia.github.io/japanese-admins/prefectures.json
 ```
 
-`<prefCode>/<adminCode>.json` は市区町村の範囲、`<prefCode>.json` は都道府県の範囲。
+`<prefCode>/<adminCode>.json` は市区町村の範囲、`<prefCode>.json` は都道府県の範囲。`prefectures.json` は 47 都道府県を、`<prefCode>/municipalities.json` はその都道府県の市区町村を、1 つにまとめたファイル。
 
 `master` の `docs/` が変わると、GitHub Actions（`.github/workflows/deploy-cdn.yml`）が同じファイルを `cdn.geolonia.com` にも置く（手動でも実行できる）。CDN からは削除しないので、`docs/` から消したファイルも CDN には残る。
 
@@ -29,6 +33,16 @@ https://geolonia.github.io/japanese-admins/<prefCode>.json
 - 形は間引いてある（mapshaper の `-simplify 1% keep-shapes`）。市区町村のファイルは間引いていないので、重ねると境界がわずかにずれる
 - 間引いても、地図で見て島と分かるものは消さない。座標は小数 5 桁（約 1 m）に丸めるので、数 m² の岩などは消えたり、間引いた海岸線に取り込まれたりする
 - `view`（`[西, 南, 東, 北]`）は、地図を合わせるための「見せる範囲」。いちばん大きな島（本体）からの距離が、本体の外接矩形の対角線の半分以内にある島だけを含む。離島まで含めた範囲全体に合わせると、東京都のように地図がほとんど海になるため。範囲全体が要るときは、各 Feature の座標から求める
+
+### まとめたファイル
+
+`prefectures.json` と `<prefCode>/municipalities.json` の形式は、1 つずつのファイルと違う。
+
+- 1 つの都道府県・市区町村が 1 つの Feature で、geometry は `MultiPolygon`。コードの順に並ぶ
+- `properties` は `code`（都道府県コード、または行政区域コード。`"01"` のような文字列）と `name`（1 つずつのファイルと同じ名前）
+- 形は間引いてある。`prefectures.json` は都道府県のファイルからさらに mapshaper の `-simplify 20% keep-shapes`、`municipalities.json` は `-simplify 5% keep-shapes`。座標は小数 4 桁（約 10 m）
+- 小さな島（`prefectures.json` は 0.05 km² 未満、`municipalities.json` は 0.01 km² 未満）は、約 10 km 以内に（外接矩形どうしの距離で測る）その大きさ以上の陸地があれば省く。竹島や沖ノ鳥島のように離れた島と、その都道府県・市区町村でいちばん大きい島は、小さくても残す
+- 廃止されたコードの市区町村は入れない
 
 ## 廃止されたコードのファイル
 
@@ -55,8 +69,14 @@ $ npm run build
 $ npm run build:prefs
 ```
 
+まとめたファイルは、上の 2 つを作ったあとで、`docs/` のファイルから生成する。廃止されたコードが増えたときは、`bin/abolished.js` にも足す。
+
+```
+$ npm run build:combined
+```
+
 ## 出典
 
 - 出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html ）
-- 「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。加工の内容: 行政区域コードごとにファイルを分け、属性を名前だけにし、MultiPolygon を Polygon に分けた。都道府県のファイルは、都道府県ごとにまとめ、形を間引き、見せる範囲（`view`）を加えた
+- 「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。加工の内容: 行政区域コードごとにファイルを分け、属性を名前だけにし、MultiPolygon を Polygon に分けた。都道府県のファイルは、都道府県ごとにまとめ、形を間引き、見せる範囲（`view`）を加えた。まとめたファイルは、さらに形を間引き、小さな島を省き、コードを加えた
 - ライセンス: [国土数値情報ダウンロードサイトコンテンツ利用規約（政府標準利用規約準拠版）](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)（CC BY 4.0 互換）
