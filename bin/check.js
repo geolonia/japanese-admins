@@ -104,6 +104,8 @@ const TERRITORIES = [
   { island: '魚釣島（尖閣諸島）', point: [123.475, 25.745], files: ['47.json', '47/47207.json'] },
   { island: '沖ノ鳥島', point: [136.06996, 20.42515], files: ['13.json', '13/13421.json'] },
   { island: '南鳥島', point: [153.98, 24.287], files: ['13.json', '13/13421.json'] },
+  // 鳥島はどの町村にも属していないので、都道府県のファイルだけに入る
+  { island: '鳥島', point: [140.301, 30.484], files: ['13.json'], notIn: ['13/13402.json', '13/13401.json'] },
 ]
 
 const contains = (ring, [x, y]) => {
@@ -117,12 +119,13 @@ const contains = (ring, [x, y]) => {
 }
 const isNear = (ring, [x, y]) => ring.some(([px, py]) => Math.hypot(px - x, py - y) < 0.0009)
 
-for (const { island, point, files: list } of TERRITORIES) {
-  for (const file of list) {
+for (const { island, point, files: list, notIn = [] } of TERRITORIES) {
+  for (const file of [...list, ...notIn]) {
     const json = readJson(file)
     if (json === INVALID) continue
     const rings = (json?.features || []).map((f) => f?.geometry?.coordinates?.[0]).filter(Array.isArray)
-    if (!rings.some((r) => contains(r, point) || isNear(r, point))) errors.push(`${file}: ${island} is missing`)
+    const found = rings.some((r) => contains(r, point) || isNear(r, point))
+    if (found !== list.includes(file)) errors.push(`${file}: ${island} ${found ? 'must not be included' : 'is missing'}`)
   }
 }
 

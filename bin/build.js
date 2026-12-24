@@ -32,6 +32,9 @@ const SNAP = 'precision=0.00001'
 const WATER = 8154
 // 所属未定地。都道府県のファイルには含め、市区町村のファイルは作らない
 const UNASSIGNED = ['13199']
+// ベヨネース列岩、須美寿島、鳥島、孀婦岩は、どの町村にも属していない。e-Stat は青ヶ島村（13402）の
+// 区域にしているので、所属未定地として扱う。青ヶ島は北緯 32.4 度より北、4 島は北緯 31.9 度より南にある
+const ADMIN_EXPR = "(PREF+CITY==='13402' && Y_CODE<32.2 ? '13199' : PREF+CITY)"
 
 // 浜松市は 2024-01-01 に 7 区を 3 区に再編した。旧北区のうち三方原地区の 7 町は中央区、ほかは浜名区
 // https://www.city.hamamatsu.shizuoka.jp/kikaku/kuseido/index.html
@@ -93,7 +96,7 @@ const buildPrefecture = async (zip) => {
     ].join(' '))
     await mapshaper.runCommands([
       '-i', q(zip), 'name=areas',
-      '-each', q(`admin=PREF+CITY; ward=${HAMAMATSU_EXPR}; count=1`),
+      '-each', q(`admin=${ADMIN_EXPR}; ward=${HAMAMATSU_EXPR}; count=1`),
       '-dissolve', 'PREF', 'sum-fields=count', '+', 'name=count',
       '-o', out('count.json'), 'format=json',
       '-target', 'areas',
