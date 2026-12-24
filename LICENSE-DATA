@@ -1,0 +1,30 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+The files under docs/ are derived from the following data.
+
+1. Boundaries
+
+  出典：「令和2年国勢調査 小地域（町丁・字等別）境界データ」
+  （政府統計の総合窓口(e-Stat) https://www.e-stat.go.jp/ ）
+
+  e-Stat の利用規約 https://www.e-stat.go.jp/terms-of-use
+
+2. Names (including the names of counties, 郡)
+
+  「アドレス・ベース・レジストリ」（デジタル庁）をもとに株式会社 Geolonia が作成した Geolonia 住所データ
+  https://github.com/geolonia/japanese-addresses-v2 (CC BY 4.0)
+
+3. Shapes of the islands of the Northern Territories (北方領土)
+
+  Made with Natural Earth. https://www.naturalearthdata.com/ (public domain)
+
+本データは、上の 1 を加工して作成しています。加工の内容は次のとおりです。
+
+  1. 形を間引き、座標を小数 5 桁に丸めた
+  2. 水面調査区を除き、小地域を市区町村と都道府県にまとめた
+  3. 静岡県浜松市の小地域を、2024 年 1 月 1 日に再編された後の区にもまとめた
+  4. 属性を名前だけにし、郡の名前を足した
+  5. 複数の部分からなる区域は、同じ名前を持つ Polygon に分けた
+  6. 都道府県のファイルに、見せる範囲（view）を足した
+  7. 北方領土の島の形を足した

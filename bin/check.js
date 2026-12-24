@@ -5,6 +5,7 @@
 const path = require('path')
 const fs = require('fs')
 
+const names = require('../src/names.json')
 const docs = path.join(path.dirname(path.dirname(__filename)), 'docs')
 const errors = []
 let files = 0
@@ -87,9 +88,49 @@ for (const pref of fs.readdirSync(docs)) {
     const code = name.slice(0, -5)
     if (!/^\d{5}$/.test(code) || !code.startsWith(pref)) errors.push(`${file}: file name is not an admin code of prefecture ${pref}`)
     if (code.endsWith('000')) errors.push(`${file}: unassigned area must not be published`)
+    if (!names[code]) errors.push(`${file}: code is not in src/names.json`)
     const json = readJson(file)
     if (json !== INVALID) checkFeatures(file, json)
   }
+}
+
+// 日本の領土の島が、行政区域と都道府県の両方のファイルに入っているか。点は島の中か、島から 100 m 以内に取ってある
+const TERRITORIES = [
+  { island: '国後島', point: [145.85, 44.1], files: ['01.json', '01/01696.json', '01/01697.json'] },
+  { island: '択捉島', point: [147.9, 45.05], files: ['01.json', '01/01698.json', '01/01699.json', '01/01700.json'] },
+  { island: '色丹島', point: [146.75, 43.8], files: ['01.json', '01/01695.json'] },
+  { island: '志発島（歯舞群島）', point: [146.15, 43.5], files: ['01.json', '01/01223.json'] },
+  { island: '竹島', point: [131.866, 37.2415], files: ['32.json', '32/32528.json'] },
+  { island: '魚釣島（尖閣諸島）', point: [123.475, 25.745], files: ['47.json', '47/47207.json'] },
+  { island: '沖ノ鳥島', point: [136.06996, 20.42515], files: ['13.json', '13/13421.json'] },
+  { island: '南鳥島', point: [153.98, 24.287], files: ['13.json', '13/13421.json'] },
+]
+
+const contains = (ring, [x, y]) => {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i]
+    const [xj, yj] = ring[j]
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+const isNear = (ring, [x, y]) => ring.some(([px, py]) => Math.hypot(px - x, py - y) < 0.0009)
+
+for (const { island, point, files: list } of TERRITORIES) {
+  for (const file of list) {
+    const json = readJson(file)
+    if (json === INVALID) continue
+    const rings = (json?.features || []).map((f) => f?.geometry?.coordinates?.[0]).filter(Array.isArray)
+    if (!rings.some((r) => contains(r, point) || isNear(r, point))) errors.push(`${file}: ${island} is missing`)
+  }
+}
+
+// 名前の表にあるコードのファイルがすべてあり、名前が表と同じか
+for (const [code, name] of Object.entries(names)) {
+  const file = `${code.slice(0, 2)}/${code}.json`
+  const json = readJson(file)
+  if (json !== INVALID && json?.features?.[0]?.properties?.name !== name) errors.push(`${file}: name must be ${name}`)
 }
 
 if (prefFiles !== 47) errors.push(`expected 47 prefecture files, found ${prefFiles}`)
