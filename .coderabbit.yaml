@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+# 組織の共通設定を引き継ぐ
+inheritance: true
+
+reviews:
+  path_filters:
+    # ビルドで作った約 2,000 個のデータ。形式は npm test（bin/check.js）で検査する。
+    # 値の正しさは検査しないので、データを作り直す PR で、前のデータと比べて確かめる。
+    # 含めると、ファイル数の上限を超えて PR 全体がレビューされない
+    - "!docs/**"
