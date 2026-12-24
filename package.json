@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node --max-old-space-size=4096 ./bin/build.js",
     "build:prefs": "node --max-old-space-size=8192 ./bin/build-prefs.js",
+    "build:combined": "node --max-old-space-size=4096 ./bin/build-combined.js",
     "test": "node bin/check.js"
   },
   "author": "",
