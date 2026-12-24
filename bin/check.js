@@ -87,12 +87,13 @@ const checkCombined = (file, expected, islands = {}) => {
   for (const feature of json.features) {
     const { code, name } = feature?.properties || {}
     const g = feature?.geometry
-    if (typeof code !== 'string' || Object.keys(feature.properties).length !== 2) {
-      errors.push(`${file}: properties must be only code (string) and name`)
+    if (typeof code !== 'string' || typeof name !== 'string' || Object.keys(feature.properties).length !== 2) {
+      errors.push(`${file}: properties must be only code and name (strings)`)
       return
     }
     if (seen.has(code)) errors.push(`${file}: ${code} appears twice`)
-    if (expected.get(code) !== name) errors.push(`${file}: ${code} must be named ${expected.get(code)}, got ${name}`)
+    if (!expected.has(code)) errors.push(`${file}: ${code} must not be included`)
+    else if (expected.get(code) !== name) errors.push(`${file}: ${code} must be named ${expected.get(code)}, got ${name}`)
     if (feature.type !== 'Feature' || g?.type !== 'MultiPolygon' || !g.coordinates?.length ||
       !g.coordinates.every((p) => p.length > 0 && p.every((r) => r.length >= 4 && r.every(isPosition) && isClosed(r)))) {
       errors.push(`${file}: ${code} must be a MultiPolygon with closed rings within Japan`)
