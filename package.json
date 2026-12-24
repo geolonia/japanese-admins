@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "download": "./scripts/download.sh",
-    "build": "node --max-old-space-size=8192 ./bin/build.js",
+    "build": "node ./bin/build.js",
     "build:names": "node ./bin/update-names.js",
     "build:northern-territories": "node ./bin/extract-northern-territories.js",
     "test": "node bin/check.js"

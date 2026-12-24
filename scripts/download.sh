@@ -9,7 +9,7 @@
 # Each archive is kept as it arrived. The server sends neither Last-Modified
 # nor Content-Length, so the manifest records the md5, the size, and the
 # newest timestamp inside the archive. That last one is the real publication
-# date: the shapefile members of the Tokyo archive are dated 2022-06-23.
+# date: the shapefile members of the Tokyo archive are dated 20220623.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,10 +25,16 @@ size_of() { stat -c%s "$1" 2>/dev/null || stat -f%z "$1"; }
 # A miss must stop the run. Do not write `fetch a || fetch b`: that turns
 # errexit off for the left-hand side, so a failed curl leaves a zero-byte file
 # behind and the manifest records its hash as if it were an archive.
-# The newest member timestamp in a zip, as YYYY-MM-DD.
+# The newest member timestamp in a zip, as YYYYMMDD. `unzip -l` prints dates in
+# a different order on Linux and macOS, so read the sortable form of zipinfo.
 member_date() {
-  unzip -l "$1" | awk '$2 ~ /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ {print $2}' \
-    | sort | tail -1
+  local d
+  d=$(unzip -Z -T "$1" | grep -oE '[0-9]{8}\.[0-9]{6}' | sort | tail -1)
+  if [ -z "$d" ]; then
+    echo "could not read the member dates of $1" >&2
+    return 1
+  fi
+  echo "${d%%.*}"
 }
 
 fetch() {
@@ -43,10 +49,12 @@ fetch() {
   # A shapefile archive holds four members. An HTML error page saved as a zip
   # would pass the size test and fail here.
   unzip -tqq "$OUT/$name"
+  local date
+  date=$(member_date "$OUT/$name")
   printf '%s  %12d  %s  %s\n' \
     "$(md5_of "$OUT/$name")" \
     "$(size_of "$OUT/$name")" \
-    "$(member_date "$OUT/$name")" \
+    "$date" \
     "$name"
   rm -f "$OUT/$name.headers"
 }
