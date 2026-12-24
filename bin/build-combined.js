@@ -9,11 +9,9 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const mapshaper = require('mapshaper')
+const ABOLISHED = require('./abolished')
 
 const docs = path.join(path.dirname(__dirname), 'docs')
-
-// 廃止されたコード。今の区と重なるので、まとめたファイルには入れない（README の「廃止されたコードのファイル」）
-const ABOLISHED = ['22131', '22132', '22133', '22134', '22135', '22136', '22137']
 
 // minIsland: これより小さい島（km²）は、近くにより大きい陸地があれば省く。simplify: 残す点の割合
 const PREFECTURES = { minIsland: 0.05, simplify: '20%' }

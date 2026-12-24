@@ -4,6 +4,7 @@
 
 const path = require('path')
 const fs = require('fs')
+const ABOLISHED = require('./abolished')
 
 const docs = path.join(path.dirname(path.dirname(__filename)), 'docs')
 const errors = []
@@ -60,9 +61,6 @@ const readJson = (file) => {
     return INVALID
   }
 }
-
-// 廃止されたコード。まとめたファイルには入れない（README の「廃止されたコードのファイル」）
-const ABOLISHED = ['22131', '22132', '22133', '22134', '22135', '22136', '22137']
 
 const contains = (ring, [x, y]) => {
   let inside = false

@@ -41,7 +41,7 @@ https://geolonia.github.io/japanese-admins/prefectures.json
 - 1 つの都道府県・市区町村が 1 つの Feature で、geometry は `MultiPolygon`。コードの順に並ぶ
 - `properties` は `code`（都道府県コード、または行政区域コード。`"01"` のような文字列）と `name`（1 つずつのファイルと同じ名前）
 - 形は間引いてある。`prefectures.json` は都道府県のファイルからさらに mapshaper の `-simplify 20% keep-shapes`、`municipalities.json` は `-simplify 5% keep-shapes`。座標は小数 4 桁（約 10 m）
-- 小さな島（`prefectures.json` は 0.05 km² 未満、`municipalities.json` は 0.01 km² 未満）は、10 km 以内にそれより大きい陸地があれば省く。竹島や沖ノ鳥島のように離れた島は、小さくても残す
+- 小さな島（`prefectures.json` は 0.05 km² 未満、`municipalities.json` は 0.01 km² 未満）は、約 10 km 以内に（外接矩形どうしの距離で測る）その大きさ以上の陸地があれば省く。竹島や沖ノ鳥島のように離れた島と、その都道府県・市区町村でいちばん大きい島は、小さくても残す
 - 廃止されたコードの市区町村は入れない
 
 ## 廃止されたコードのファイル
@@ -69,7 +69,7 @@ $ npm run build
 $ npm run build:prefs
 ```
 
-まとめたファイルは、上の 2 つを作ったあとで、`docs/` のファイルから生成する。廃止されたコードが増えたときは、`bin/build-combined.js` と `bin/check.js` の `ABOLISHED` にも足す。
+まとめたファイルは、上の 2 つを作ったあとで、`docs/` のファイルから生成する。廃止されたコードが増えたときは、`bin/abolished.js` にも足す。
 
 ```
 $ npm run build:combined
