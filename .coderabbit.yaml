@@ -5,6 +5,7 @@ inheritance: true
 
 reviews:
   path_filters:
-    # bin/build.js が作る約 2,000 個のデータ。形式と内容は npm test（bin/check.js）で検査する。
+    # ビルドで作った約 2,000 個のデータ。形式は npm test（bin/check.js）で検査する。
+    # 値の正しさは検査しないので、データを作り直す PR で、前のデータと比べて確かめる。
     # 含めると、ファイル数の上限を超えて PR 全体がレビューされない
     - "!docs/**"
