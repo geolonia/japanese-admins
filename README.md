@@ -27,6 +27,7 @@ https://geolonia.github.io/japanese-admins/<prefCode>.json
 - 1 つの市区町村（政令指定都市は区）につき 1 ファイル。ファイル名は行政区域コード
 - `FeatureCollection` で、各 Feature の geometry は `Polygon`。飛び地や島など、複数の部分からなる市区町村は部分ごとに Feature が分かれる
 - 各 Feature の `properties.name` は、都道府県・郡・市区町村・区をつなげた名前（例: `沖縄県島尻郡久米島町`、`静岡県浜松市中央区`）。北海道の振興局・東京都の支庁は含めない
+- `attribution` は、地図に表示する出典（HTML）。地図に描くときは、この文を地図の出典表示に入れる
 - 形は間引いてある（mapshaper の `-simplify 10% keep-shapes`）。町丁・字の範囲を配信している [e-stat-boundary-2020](https://github.com/geolonia/e-stat-boundary-2020) と同じ間引き方をしてからまとめているので、重ねたときに境界がほぼそろう
 - 座標は小数 5 桁（約 1 m）に丸めてある
 - 所属未定地のファイルは作らない。伊豆諸島のベヨネース列岩、須美寿島、鳥島、孀婦岩は、どの町村にも属していないので、東京都のファイルだけに入っている（元のデータでは青ヶ島村の区域になっている）

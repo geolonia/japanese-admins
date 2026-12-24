@@ -25,6 +25,9 @@ const checkFeatures = (file, json) => {
     errors.push(`${file}: not a non-empty FeatureCollection`)
     return
   }
+  if (typeof json.attribution !== 'string' || !json.attribution.includes('https://www.e-stat.go.jp/')) {
+    errors.push(`${file}: attribution must credit e-Stat`)
+  }
   const names = new Set()
   for (const feature of json.features) {
     const g = feature?.geometry
