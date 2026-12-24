@@ -9,6 +9,7 @@ const os = require('os')
 const path = require('path')
 const mapshaper = require('mapshaper')
 const { viewOf } = require('./view')
+const { ATTRIBUTION } = require('../src/attribution')
 
 const root = path.dirname(__dirname)
 const shapeDir = path.join(root, 'data', 'shape')
@@ -42,10 +43,6 @@ const MIKATAHARA = ['初生町', '三方原町', '東三方町', '豊岡町', '�
 const HAMAMATSU = { 22131: '22138', 22132: '22138', 22133: '22138', 22134: '22138', 22136: '22139', 22137: '22140' }
 // mapshaper の式。新しい区のコードを返す。浜松市でなければ空文字
 const HAMAMATSU_EXPR = `(PREF+CITY==='22135' ? (${JSON.stringify(MIKATAHARA)}.includes(S_NAME) ? '22138' : '22139') : (${JSON.stringify(HAMAMATSU)}[PREF+CITY] || ''))`
-
-// 地図に表示する出典。使う側がデータの切り替えに合わせて出典を変えられるように、どのファイルにも入れる
-const ATTRIBUTION =
-  '<a href="https://www.e-stat.go.jp/" target="_blank" rel="noopener">「令和2年国勢調査 小地域（町丁・字等別）境界データ」（政府統計の総合窓口(e-Stat)）</a>を加工して作成'
 
 const q = (s) => JSON.stringify(s)
 const readFeatures = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).features

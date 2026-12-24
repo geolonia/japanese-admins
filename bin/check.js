@@ -6,6 +6,7 @@ const path = require('path')
 const fs = require('fs')
 
 const names = require('../src/names.json')
+const { ATTRIBUTION } = require('../src/attribution')
 const docs = path.join(path.dirname(path.dirname(__filename)), 'docs')
 const errors = []
 let files = 0
@@ -25,8 +26,8 @@ const checkFeatures = (file, json) => {
     errors.push(`${file}: not a non-empty FeatureCollection`)
     return
   }
-  if (typeof json.attribution !== 'string' || !json.attribution.includes('https://www.e-stat.go.jp/')) {
-    errors.push(`${file}: attribution must credit e-Stat`)
+  if (json.attribution !== ATTRIBUTION) {
+    errors.push(`${file}: attribution must be the one in src/attribution.js`)
   }
   const names = new Set()
   for (const feature of json.features) {
